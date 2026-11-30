@@ -108,12 +108,20 @@ jobs:
   # differ - and multiplied the instrumented-run cost ninefold for nothing.
   # Coverage stays a required PR/push gate; it just runs once.
   python-langchain-guard:
-    name: Python LangChain guard
+    name: Python LangChain guard (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
 
       # The end-to-end tests run real LangGraph/LangChain against the bundled
       # cutoff server; pin the versions they were verified with.
