@@ -150,9 +150,10 @@ test data, not a runtime asset.
 | C15 | schema-invalid | protocol-realistic |
 | C16 | clean-multi-call (sequential, as distinct from C07) | protocol-realistic |
 | C17 | arguments-exceed-depth-limit (129 nested containers vs the default 128-container cap) | synthetic-adversarial |
+| C18 | arguments-delta-after-end | protocol-realistic |
+| C19 | name-delta-after-end | protocol-realistic |
 
-16 fixtures — C17 was added because the depth policy had no coverage, not to round
-the number up. See "C10" immediately below.
+18 fixtures. C10 is documented separately below.
 
 ### C10 — Provider-adapter conformance — future profile / not covered by normalized-gate v1
 

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "profile": "normalized-gate",
+  "id": "C18-arguments-delta-after-end",
+  "description": "A tool call receives a arguments delta after its end and before the provider stream ends.",
+  "provenance": { "classification": "protocol-realistic" },
+  "events": [
+    { "type": "tool_call_start", "sequence": 1, "provider": "openai", "callRef": { "sourceKey": "call:0" }, "toolIndex": 0, "toolCallId": "call_1", "name": "get_weather" },
+    { "type": "tool_call_arguments_delta", "sequence": 2, "provider": "openai", "callRef": { "sourceKey": "call:0" }, "delta": "{\"city\":\"Tokyo\"}" },
+    { "type": "tool_call_end", "sequence": 3, "provider": "openai", "callRef": { "sourceKey": "call:0" }, "reason": "complete" },
+    { "type": "tool_call_arguments_delta", "sequence": 4, "provider": "openai", "callRef": { "sourceKey": "call:0" }, "delta": " " },
+    { "type": "provider_stream_end", "sequence": 5, "provider": "openai", "reason": "complete" }
+  ],
+  "expected": [
+    { "name": "get_weather", "action": "reject", "reason": "protocol_violation" }
+  ]
+}
