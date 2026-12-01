@@ -1,0 +1,73 @@
+name: Publish Python companion
+
+# Publishes python/ (prefix-safe-json-langchain) to PyPI. Manual only: run it
+# from the Actions tab on main after bumping python/pyproject.toml's version.
+# The upload goes through PyPI Trusted Publishing (OIDC), so no API token is
+# stored anywhere, and the `pypi` environment waits for a maintainer's
+# approval before anything is uploaded.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the distributions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # Same pins as the python-langchain-guard CI job.
+      - name: Run the Python tests
+        run: |
+          python -m venv .venv-python
+          .venv-python/bin/python -m pip install --upgrade pip
+          .venv-python/bin/python -m pip install -e "python[dev]" "langgraph==1.2.16" "langchain-core==1.6.12" "langchain-openai==1.7.2" "langchain==1.4.6"
+          .venv-python/bin/python -m pytest python/tests -q -p no:cacheprovider
+
+      - name: Build and check the distributions
+        working-directory: python
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Refuse a version that is already on PyPI
+        working-directory: python
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/prefix-safe-json-langchain/$version/json")
+          if [ "$status" = "200" ]; then
+            echo "prefix-safe-json-langchain $version is already on PyPI; bump python/pyproject.toml first." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-dist
+          path: python/dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/prefix-safe-json-langchain
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: python-dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
