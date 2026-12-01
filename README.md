@@ -158,6 +158,10 @@ It provides `CutoffGuardMiddleware` (an `AgentMiddleware` `after_model` hook)
 and `guard_cut_off_tool_calls` / `post_model_cutoff_guard` so truncated or
 dropped-stream tool calls are moved to `invalid_tool_calls` before execution.
 
+```bash
+pip install prefix-safe-json-langchain
+```
+
 ## Typed inputs and a complete agent loop
 
 Experimental `createTypedAiSdkExecutionGuard` in

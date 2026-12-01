@@ -12,17 +12,19 @@ LangGraph's `ToolNode` then executes the repaired partial arguments as if they w
 
 ## Install
 
-Experimental and not on PyPI yet. Install it from this repository:
+Experimental (0.x). Install it from [PyPI](https://pypi.org/project/prefix-safe-json-langchain/):
 
 ```bash
-pip install "prefix-safe-json-langchain @ git+https://github.com/canblmz1/prefix-safe-json#subdirectory=python"
+pip install prefix-safe-json-langchain
 ```
 
 If you use `CutoffGuardMiddleware` with LangChain v1 (`langchain.agents.create_agent`), add the `middleware` extra (or install `langchain>=1.0.0`):
 
 ```bash
-pip install "prefix-safe-json-langchain[middleware] @ git+https://github.com/canblmz1/prefix-safe-json#subdirectory=python"
+pip install "prefix-safe-json-langchain[middleware]"
 ```
+
+Releases are published from this repository's `publish-python.yml` workflow through PyPI Trusted Publishing, with attestations.
 
 Requires Python `>=3.10` and `langchain-core>=0.3.0`.
 
