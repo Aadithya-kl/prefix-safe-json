@@ -1,5 +1,6 @@
 import { ProviderName, NormalizedToolStreamEvent, StreamEndReason } from "../coordinator/protocol.js";
 import { ProviderStreamAdapter } from "./adapter.js";
+import { aggregateFinishReason } from "./finish-reason.js";
 import { ToolCallIdTracker } from "./tool-call-id-tracker.js";
 import {
   DUPLICATE_CHOICE_INDEX_DIAGNOSTIC_CODE,
@@ -30,29 +31,6 @@ export interface OpenAICompatibleEvent {
   error?: unknown;
 }
 
-// Reason values a choice's own finish_reason can map to, ordered most- to
-// least-restrictive. Used by finish()'s reason aggregation: whichever
-// recorded choice reason (plus any caller-supplied `meta.reason`) ranks
-// EARLIEST here wins as the one stream-wide reason - "complete" only when
-// every recorded reason was itself "complete", so a mix like
-// ["complete", "length"] can never launder into an overall "complete".
-// Directly evidenced for `provider_error`'s own top rank: decide.ts checks
-// `ctx.streamEndReason === "provider_error"` explicitly, before any
-// per-call status branching, unconditionally rejecting every call - the
-// single strongest, most stream-wide-authoritative reason in the existing
-// gate. The remaining relative order (unknown > network_error > length >
-// cancelled > complete) is this adapter's own conservative extension of
-// that same fail-closed philosophy: any reason other than "complete" means
-// at least one choice did not finish normally, so it must dominate.
-const REASON_PRIORITY: readonly StreamEndReason[] = [
-  "provider_error",
-  "unknown",
-  "network_error",
-  "length",
-  "cancelled",
-  "complete",
-];
-
 function mapFinishReason(providerReason: string): StreamEndReason {
   if (providerReason === "stop" || providerReason === "tool_calls") return "complete";
   if (providerReason === "length") return "length";
@@ -78,7 +56,7 @@ function mapFinishReason(providerReason: string): StreamEndReason {
  *     -> the ONE provider_stream_end for this adapter's whole lifetime,
  *        closing any call whose own choice never reported a finish_reason
  *        at all, with a reason aggregated from every choice-local reason
- *        recorded so far plus `meta.reason` (see REASON_PRIORITY above) -
+ *        recorded so far plus `meta.reason` (see aggregateFinishReason in finish-reason.ts) -
  *        call this once the caller has drained the raw provider iterator.
  *
  * Why: a single choice's finish_reason is call-local evidence only. For an
@@ -520,12 +498,12 @@ export class OpenAICompatibleStreamAdapter implements ProviderStreamAdapter<unkn
 
   // One stream-wide StreamEndReason from every choice-local reason
   // recorded so far, plus any caller-supplied override - "complete" only
-  // if every single one of them was "complete". See REASON_PRIORITY.
+  // if every single one of them was "complete". See aggregateFinishReason in finish-reason.ts.
   //
   // Paired with it: the raw providerReason string FROM WHICHEVER candidate
   // actually won that aggregation. The caller's own meta.providerReason is
   // used only when meta.reason is itself STRICTLY worse (a lower
-  // REASON_PRIORITY index) than every recorded choice reason - e.g.
+  // FINISH_REASON_PRIORITY index) than every recorded choice reason - e.g.
   // OpenRouterStreamAdapter's top-level-error shortcut, which calls
   // finish({reason:"provider_error", providerReason:"error"}) with no
   // choice having reported anything yet. A tie, or a less-severe caller
@@ -559,30 +537,13 @@ export class OpenAICompatibleStreamAdapter implements ProviderStreamAdapter<unkn
     if (this.choiceTerminalProtocolViolation) {
       return { reason: "provider_error", providerReason: "choice_terminal_protocol_violation" };
     }
-
-    let worst: StreamEndReason | undefined;
-    let worstRank = Infinity;
-    let worstProviderReason: string | undefined;
-
-    for (const [choiceIndex, candidate] of this.choiceTerminalReasons.entries()) {
-      const rank = REASON_PRIORITY.indexOf(candidate);
-      if (rank !== -1 && rank < worstRank) {
-        worst = candidate;
-        worstRank = rank;
-        worstProviderReason = this.choiceTerminalProviderReasons.get(choiceIndex);
-      }
-    }
-
-    if (callerReason !== undefined) {
-      const rank = REASON_PRIORITY.indexOf(callerReason);
-      if (rank !== -1 && rank < worstRank) {
-        worst = callerReason;
-        worstRank = rank;
-        worstProviderReason = callerProviderReason;
-      }
-    }
-
-    if (worst === undefined) return { reason: "unknown", providerReason: callerProviderReason };
-    return { reason: worst, providerReason: worstProviderReason };
+    return aggregateFinishReason(
+            [...this.choiceTerminalReasons.entries()].map(([choiceIndex, reason]) => ({
+                      reason,
+                      providerReason: this.choiceTerminalProviderReasons.get(choiceIndex),
+            })),
+            callerReason,
+            callerProviderReason,
+          );
   }
 }

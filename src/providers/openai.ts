@@ -1,5 +1,6 @@
 import { ProviderName, NormalizedToolStreamEvent, StreamEndReason } from "../coordinator/protocol.js";
 import { ProviderStreamAdapter } from "./adapter.js";
+import { aggregateFinishReason } from "./finish-reason.js";
 import { OpenAICompatibleStreamAdapter } from "./openai-compatible.js";
 import { ToolCallIdTracker } from "./tool-call-id-tracker.js";
 import {
@@ -27,22 +28,6 @@ interface OpenAIChoice {
   };
   finish_reason?: string | null;
 }
-
-// Reason priority for aggregating legacy per-choice terminal reasons into
-// the ONE stream-wide reason, at adapter.finish() time. Mirrors
-// OpenAICompatibleStreamAdapter's own REASON_PRIORITY exactly (same
-// values, same order, same "worst wins" semantics: provider_error
-// strongest, complete weakest) - duplicated locally rather than
-// cross-imported so this file's production scope stays self-contained
-// (P4.3: src/providers/openai.ts only, openai-compatible.ts unmodified).
-const LEGACY_REASON_PRIORITY: readonly StreamEndReason[] = [
-  "provider_error",
-  "unknown",
-  "network_error",
-  "length",
-  "cancelled",
-  "complete",
-];
 
 function mapLegacyFinishReason(providerReason: string): StreamEndReason {
   if (providerReason === "stop" || providerReason === "function_call" || providerReason === "tool_calls") return "complete";
@@ -726,37 +711,20 @@ export class OpenAIStreamAdapter implements ProviderStreamAdapter<unknown> {
 
   // One stream-wide StreamEndReason from every legacy choice-local reason
   // recorded so far, plus any caller-supplied override - "complete" only
-  // if every single one of them was "complete". Mirrors
-  // OpenAICompatibleStreamAdapter's own aggregateTermination() exactly
-  // (see LEGACY_REASON_PRIORITY above for why it is duplicated locally
-  // rather than cross-imported).
+  // if every single one of them was "complete". Delegates to the shared
+  // aggregateFinishReason() helper in finish-reason.ts, which defines the
+  // worst-wins order for both OpenAI adapters.
   private aggregateLegacyTermination(
     callerReason?: StreamEndReason,
     callerProviderReason?: string,
-  ): { reason: StreamEndReason; providerReason?: string } {
-    let worst: StreamEndReason | undefined;
-    let worstRank = Infinity;
-    let worstProviderReason: string | undefined;
-
-    for (const [choiceIndex, candidate] of this.legacyChoiceTerminalReasons.entries()) {
-      const rank = LEGACY_REASON_PRIORITY.indexOf(candidate);
-      if (rank !== -1 && rank < worstRank) {
-        worst = candidate;
-        worstRank = rank;
-        worstProviderReason = this.legacyChoiceTerminalProviderReasons.get(choiceIndex);
-      }
-    }
-
-    if (callerReason !== undefined) {
-      const rank = LEGACY_REASON_PRIORITY.indexOf(callerReason);
-      if (rank !== -1 && rank < worstRank) {
-        worst = callerReason;
-        worstRank = rank;
-        worstProviderReason = callerProviderReason;
-      }
-    }
-
-    if (worst === undefined) return { reason: "unknown", providerReason: callerProviderReason };
-    return { reason: worst, providerReason: worstProviderReason };
+      ): { reason: StreamEndReason; providerReason?: string } {
+    return aggregateFinishReason(
+            [...this.legacyChoiceTerminalReasons.entries()].map(([choiceIndex, reason]) => ({
+                      reason,
+                      providerReason: this.legacyChoiceTerminalProviderReasons.get(choiceIndex),
+            })),
+            callerReason,
+            callerProviderReason,
+          );
   }
 }
