@@ -1061,6 +1061,86 @@ describe("prefix-safe-json/langchain (guardChatOpenAI)", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  describe("maxEventBytes counts each SSE frame, wherever the transport chunks split", () => {
+    async function runChunks(chunks: readonly string[], maxEventBytes: number) {
+      const encoder = new TextEncoder();
+      const upstream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+          controller.close();
+        },
+      });
+      const guard = guardChatOpenAI({
+        maxEventBytes,
+        fetch: async () => new Response(upstream, { headers: { "content-type": "text/event-stream" } }),
+      });
+      const spy = vi.fn((written: { path: string; content: string }) => `wrote ${written.path}`);
+      const tool = guard.guardTool(makeWriteTool(spy));
+      await (await guard.fetch("https://example.invalid/v1/chat/completions")).arrayBuffer();
+      return { guard, tool, spy };
+    }
+
+    it("accepts small frames that arrive together in one chunk larger than the budget", async () => {
+      const args = { path: "one-chunk.txt", content: "ok" };
+      const frames = makeChatToolCallFrames({
+        id: "call_one_chunk",
+        name: "write_file",
+        argChunks: [JSON.stringify(args)],
+        finishReason: "tool_calls",
+      });
+      const largestFrame = Math.max(...frames.map((frame) => frame.length));
+      const oneChunk = frames.join("");
+      expect(oneChunk.length).toBeGreaterThan(largestFrame);
+
+      const { guard, tool, spy } = await runChunks([oneChunk], largestFrame);
+      expect(guard.lastTurnResult()?.framingError).toBeUndefined();
+      expect(guard.lastTurnResult()?.decisions).toMatchObject([{ action: "execute" }]);
+      expect(tool.invoke({ type: "tool_call", id: "call_one_chunk", name: "write_file", args })).toBe(
+        "wrote one-chunk.txt",
+      );
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses a frame over the budget whose start shares a chunk with the previous frame", async () => {
+      const maxEventBytes = 512;
+      const args = { path: "big.txt", content: "y".repeat(400) };
+      const frames = makeChatToolCallFrames({
+        id: "call_big",
+        name: "write_file",
+        argChunks: [JSON.stringify(args)],
+        finishReason: "tool_calls",
+      });
+      const [header, big, ...rest] = frames;
+      if (header === undefined || big === undefined) throw new Error("missing frames");
+      expect(big.length).toBeGreaterThan(maxEventBytes);
+      // Every chunk fits the budget; only the arguments frame, split across two chunks, does not.
+      const split = maxEventBytes - header.length;
+      const chunks = [header + big.slice(0, split), big.slice(split), ...rest];
+      for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(maxEventBytes);
+
+      const { guard, tool, spy } = await runChunks(chunks, maxEventBytes);
+      expect(guard.lastTurnResult()).toMatchObject({ protocol: "sse", framingError: "resource_limit" });
+      expect(() => tool.invoke({ type: "tool_call", id: "call_big", name: "write_file", args })).toThrow(
+        expect.objectContaining({ reason: "resource_limit" }),
+      );
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("counts multi-byte characters by their UTF-8 size", async () => {
+      // 200 three-byte characters: 600 bytes, but only 200 UTF-16 code units.
+      const args = { path: "wide.txt", content: "€".repeat(200) };
+      const frames = makeChatToolCallFrames({
+        id: "call_wide",
+        name: "write_file",
+        argChunks: [JSON.stringify(args)],
+        finishReason: "tool_calls",
+      });
+      const { guard, spy } = await runChunks(frames, 512);
+      expect(guard.lastTurnResult()?.framingError).toBe("resource_limit");
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
   it("accepts SSE comments, blank data lines, and multiline JSON using CR delimiters", async () => {
     const args = { path: "frame.txt", content: "ok" };
     const frames = makeChatToolCallFrames({

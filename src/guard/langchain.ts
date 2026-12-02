@@ -304,10 +304,12 @@ function createIncrementalSseProcessor(
   let framingError: string | undefined;
 
   const dispatchFrame = (): void => {
+    // A blank line ends the frame, with or without data lines: the next frame
+    // starts a new byte budget.
+    bufferedEventBytes = 0;
     if (dataLines.length === 0) return;
     const payload = dataLines.join("\n");
     dataLines = [];
-    bufferedEventBytes = 0;
     if (framingError) return;
     if (sawDone) {
       framingError = "evidence_after_done";
@@ -352,6 +354,17 @@ function createIncrementalSseProcessor(
   const processText = (text: string): void => {
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
+      // Count the frame's UTF-8 bytes as its characters arrive, wherever the
+      // transport chunks happen to split: one byte below U+0080, two below
+      // U+0800, two per surrogate half (four per pair), otherwise three.
+      const code = text.charCodeAt(i);
+      bufferedEventBytes += code < 0x80 ? 1 : code < 0x800 || (code >= 0xd800 && code <= 0xdfff) ? 2 : 3;
+      if (bufferedEventBytes > maxEventBytes) {
+        framingError = "resource_limit";
+        lineBuffer = "";
+        dataLines = [];
+        return;
+      }
       if (pendingCR) {
         pendingCR = false;
         if (ch === "\n") {
@@ -378,13 +391,6 @@ function createIncrementalSseProcessor(
     },
     push(chunk: Uint8Array): void {
       if (framingError) return;
-      bufferedEventBytes += chunk.byteLength;
-      if (bufferedEventBytes > maxEventBytes) {
-        framingError = "resource_limit";
-        lineBuffer = "";
-        dataLines = [];
-        return;
-      }
       let decoded: string;
       try {
         decoded = decoder.decode(chunk, { stream: true });
