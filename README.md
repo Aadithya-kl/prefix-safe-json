@@ -29,6 +29,11 @@ Gemini, OpenRouter and OpenAI-compatible endpoints
 [examples](examples/README.md). Provider signals must accurately describe
 completion; see the [provider-honesty limit](examples/openai-consumer/README.md).
 
+Using LangChain? LangChain.js and LangGraph.js have a
+[drop-in](#langchain--langgraphjs-drop-in) (`prefix-safe-json/langchain`), and
+for Python there is `pip install prefix-safe-json-langchain`
+([Python guard](#python-langchain--langgraph)).
+
 ## Safe execution example
 
 ```javascript
