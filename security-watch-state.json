@@ -1,10 +1,10 @@
 {
-  "date": "2026-11-30",
-  "run": "sixtieth",
+  "date": "2026-12-02",
+  "run": "sixty-first",
   "items": {
     "1_litellm_advisory_GHSA-gcmc-j4g5-42gw": {
       "status": "could not check",
-      "reason": "gh api to BerriAI/litellm returns the session-side 403 'GitHub access to this repository is not enabled for this session' -- same as every prior run (now 60 in a row)."
+      "reason": "gh api to BerriAI/litellm returns the session-side 403 'GitHub access to this repository is not enabled for this session' -- same as every prior run (now 61 in a row)."
     },
     "2_litellm_ghsa_pr_1_repos/BerriAI/litellm-ghsa-gcmc-j4g5-42gw/pulls/1": {
       "status": "could not check",
@@ -27,5 +27,5 @@
       "reason": "same blocker as item 4."
     }
   },
-  "note": "All 6 items unchecked this run -- same session-scoping block seen in 60 consecutive runs to date (confirmed via gh api and raw curl.api.github.com, both intercepted at the proxy/session level with identical 403 message: GitHub access to this repository is not enabled for this session). Last known values remain those recorded in the 2026-10-26 snapshot (run twenty-eighth): both advisories in triage with no cve_id/accepted credit; PR #18770 open/comments=1/review_comments=0; PR #20519 open/comments=0/review_comments=0; PR #4694 open/comments=2/review_comments=6."
+  "note": "All 6 items unchecked this run -- same session-scoping block seen in 61 consecutive runs to date (confirmed via gh api and raw curl.api.github.com, both intercepted at the proxy/session level with identical 403 message: GitHub access to this repository is not enabled for this session; this session's GitHub access is scoped to canblmz1/prefix-safe-json only). Last known values remain those recorded in the 2026-10-26 snapshot (run twenty-eighth): both advisories in triage with no cve_id/accepted credit; PR #18770 open/comments=1/review_comments=0; PR #20519 open/comments=0/review_comments=0; PR #4694 open/comments=2/review_comments=6."
 }
