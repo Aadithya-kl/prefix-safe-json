@@ -239,7 +239,10 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- Responses ----------
     def _responses(self, mode, stream, follow_up, tool):
-        rid = "resp_bench"
+        # A distinct id per turn: LangChain uses it as the AIMessage id, and
+        # add_messages would otherwise replace the first turn's message with
+        # the follow-up's.
+        rid = "resp_bench_2" if follow_up else "resp_bench_1"
         base = {"id": rid, "object": "response", "created_at": int(time.time()), "model": "bench-model",
                 "parallel_tool_calls": True, "tool_choice": "auto", "tools": [], "output": []}
         usage = {"input_tokens": 10, "output_tokens": 500, "total_tokens": 510,

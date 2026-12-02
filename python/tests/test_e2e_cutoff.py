@@ -14,7 +14,6 @@ import pytest
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
-from langgraph.errors import GraphRecursionError
 from langgraph.prebuilt import create_react_agent
 
 from psj_langchain import CutoffGuardMiddleware, post_model_cutoff_guard
@@ -145,24 +144,11 @@ def test_langgraph_create_react_agent_e2e(
         [_make_write_tool(guarded_dir, guarded_calls)],
         post_model_hook=post_model_cutoff_guard,
     )
-    out = None
-    try:
-        out = guarded_agent.invoke(
-            {"messages": [("user", "Write the 40-line report to report.txt.")]},
-            {"recursion_limit": 6},
-        )
-    except GraphRecursionError:
-        # The cutoff server (tests/fixtures/cutoff_server.py) reuses static id="resp_bench" across Turn 1 and
-        # Turn 2 on /v1/responses; add_messages replaces Turn 1's AIMessage in-place so
-        # messages[-1] stays a ToolMessage and langgraph_prebuilt's post_model_hook_router
-        # loops back to "agent" after write_file already executed.
-        if not (api == "responses" and mode == "complete"):
-            raise
+    out = guarded_agent.invoke(
+        {"messages": [("user", "Write the 40-line report to report.txt.")]},
+        {"recursion_limit": 6},
+    )
     assert _bytes_on_disk(guarded_dir) == expected_guarded
-
-    if out is None:
-        assert len(guarded_calls) == 1
-        return
 
     ai_msgs = [m for m in out["messages"] if m.type == "ai"]
     invalid_count = sum(len(getattr(m, "invalid_tool_calls", []) or []) for m in ai_msgs)
