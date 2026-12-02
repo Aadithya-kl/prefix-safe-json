@@ -968,7 +968,7 @@ export function guardChatOpenAI(options?: LangChainGuardOptions): LangChainGuard
     }
 
     const proxy = new Proxy(tool, {
-      get(target, prop) {
+      get(target, prop, receiver) {
         if (prop === "invoke") {
           return (input: unknown, config?: LangChainToolConfigLike) => {
             const id = extractCallIdentity(input, config, target.name);
@@ -1005,8 +1005,12 @@ export function guardChatOpenAI(options?: LangChainGuardOptions): LangChainGuard
           };
         }
 
+        // Every other method runs with the proxy as `this`, so Runnable helpers
+        // that call `this.invoke` internally (batch, stream, withRetry,
+        // withConfig, pipe, ...) go through the guarded invoke above instead
+        // of the unwrapped tool.
         const value: unknown = Reflect.get(target, prop, target);
-        return typeof value === "function" ? value.bind(target) : value;
+        return typeof value === "function" ? value.bind(receiver) : value;
       },
     });
 

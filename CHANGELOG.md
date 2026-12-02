@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 See [RELEASE.md](RELEASE.md) for the quantitative bar (mutation score,
 coverage) a version bump requires.
 
+## [Unreleased]
+
+### Fixed
+
+- `prefix-safe-json/langchain`: a tool wrapped by `guardTool()` / `guardTools()` could run an unconfirmed call through any LangChain Runnable helper other than `invoke()` / `call()` (`batch`, `stream`, `withRetry`, `withConfig`, `pipe`, ...), because those methods were bound to the unwrapped tool and their internal `this.invoke(...)` skipped the guard. They now run with the guarded tool as `this`, so every path goes through the same one-shot authority check. Verified against `@langchain/core` 1.5.1 `tool()` objects.
+
 ## [0.7.1] - 2026-11-28
 
 ### Changed

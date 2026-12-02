@@ -1456,4 +1456,64 @@ describe("prefix-safe-json/langchain (guardChatOpenAI)", () => {
     const countInvocations = wrappedTool.getInvocationCount;
     expect(countInvocations()).toBe(3);
   });
+
+  it("guards Runnable helpers that reach the tool through this.invoke (batch, withRetry)", async () => {
+    // Mirrors Runnable.batch / Runnable.withRetry: both call `this.invoke`.
+    class RunnableLikeTool implements LangChainToolLike {
+      readonly name = "write_file";
+      readonly description = "Write file";
+      readonly schema = z.object({ path: z.string(), content: z.string() });
+      readonly written: unknown[] = [];
+
+      invoke(input: unknown): unknown {
+        const args =
+          input && typeof input === "object" && (input as { type?: unknown }).type === "tool_call"
+            ? (input as { args: unknown }).args
+            : input;
+        this.written.push(args);
+        return "ok";
+      }
+
+      batch(inputs: unknown[]): unknown[] {
+        return inputs.map((input) => this.invoke(input));
+      }
+
+      withRetry(): { invoke(input: unknown): unknown } {
+        return { invoke: (input: unknown) => this.invoke(input) };
+      }
+    }
+
+    const guard = guardChatOpenAI();
+    const rawTool = new RunnableLikeTool();
+    const tool = guard.guardTool(rawTool) as RunnableLikeTool;
+    const call = {
+      type: "tool_call",
+      id: "call_unconfirmed",
+      name: "write_file",
+      args: { path: "x.txt", content: "y" },
+    };
+
+    // No stream confirmed this call, so neither helper may run the tool.
+    expect(() => tool.batch([call])).toThrow(LangChainGuardRefusal);
+    expect(() => tool.withRetry().invoke(call)).toThrow(LangChainGuardRefusal);
+    expect(rawTool.written).toEqual([]);
+
+    const frames = makeChatToolCallFrames({
+      id: "call_ok",
+      name: "write_file",
+      argChunks: ['{"path":"x.txt","content":"y"}'],
+      finishReason: "tool_calls",
+    });
+    const srv = await startServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.end(frames.join(""));
+    });
+    await (await guard.fetch(`${srv.baseUrl}/v1/chat/completions`, { method: "POST" })).text();
+
+    // A confirmed call runs once through batch, and its authority is then spent.
+    const confirmed = { ...call, id: "call_ok" };
+    expect(tool.batch([confirmed])).toEqual(["ok"]);
+    expect(rawTool.written).toEqual([{ path: "x.txt", content: "y" }]);
+    expect(() => tool.withRetry().invoke(confirmed)).toThrow(LangChainGuardRefusal);
+  });
 });
