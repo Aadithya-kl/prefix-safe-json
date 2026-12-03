@@ -128,23 +128,26 @@
     "jsonrepair": "^3.15.0",
     "openai": "7.8.0",
     "partial-json": "^0.1.7",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.4",
     "tsx": "^4.16.0",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.0.0",
     "valibot": "1.5.0",
+    "vite": "^6.4.6",
     "vitest": "^4.1.12",
     "zod": "4.4.3"
   },
   "pnpm": {
     "overrides": {
       "qs": "^6.16.0",
-      "vite": "^6.4.4",
+      "vite": "^6.4.6",
       "nanoid": "^3.3.18",
       "undici": "^7.29.1",
       "brace-expansion@1": "^1.1.21",
       "brace-expansion@5": "^5.0.12",
-      "js-yaml@4": "^4.3.2"
+      "js-yaml@4": "^4.3.2",
+      "cross-spawn": "^7.1.0",
+      "fast-uri": "^3.1.9"
     }
   }
 }

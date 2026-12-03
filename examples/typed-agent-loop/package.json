@@ -11,7 +11,7 @@
   "dependencies": {
     "ai": "7.0.143",
     "prefix-safe-json": "0.6.1",
-    "zod": "4.4.3"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

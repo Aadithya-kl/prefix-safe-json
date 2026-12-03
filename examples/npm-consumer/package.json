@@ -13,6 +13,6 @@
   "dependencies": {
     "ai": "7.0.77",
     "prefix-safe-json": "0.5.4",
-    "zod": "4.4.3"
+    "zod": "4.6.6"
   }
 }

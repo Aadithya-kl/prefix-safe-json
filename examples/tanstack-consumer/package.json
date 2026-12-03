@@ -13,6 +13,6 @@
     "@tanstack/ai-openrouter": "0.22.0",
     "@openrouter/sdk": "0.13.20",
     "prefix-safe-json": "0.5.4",
-    "zod": "4.6.5"
+    "zod": "4.6.6"
   }
 }
