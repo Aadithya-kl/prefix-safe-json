@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 See [RELEASE.md](RELEASE.md) for the quantitative bar (mutation score,
 coverage) a version bump requires.
 
+## [0.7.3] - 2026-12-04
+
+### Changed
+
+- The README's Install section now points LangChain and LangGraph users to the `prefix-safe-json/langchain` drop-in and to the Python companion on PyPI (`pip install prefix-safe-json-langchain`), and the npm keywords cover the supported frameworks and providers. (#149)
+- Development dependencies and the example projects were updated to clear Dependabot alerts (`vite`, `rimraf`, `cross-spawn`, `fast-uri`, `zod` in the examples). The runtime dependency (`ajv`) and the published API are unchanged. (#150)
+
 ## [0.7.2] - 2026-12-02
 
 ### Security
