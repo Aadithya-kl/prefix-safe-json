@@ -300,7 +300,7 @@ methods: `push()`, `snapshot()`, `finish()`, `takeDecision()`. Same decision log
 fail-closed guarantees, no new parser or coordinator.
 
 The canonical, complete integration is
-[the README's recommended AI SDK boundary](../README.md#recommended-ai-sdk-boundary):
+[the README's recommended AI SDK boundary](GUIDE.md#vercel-ai-sdk-integration):
 it applies `createAiSdkExecutionLock()` before `streamText()`, feeds the real
 `fullStream` into `createAiSdkExecutionGuard()`, and manually dispatches only
 `decision.value`. The same path is executable and assertion-backed in

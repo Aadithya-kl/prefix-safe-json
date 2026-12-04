@@ -102,7 +102,7 @@ retains its original launcher and six choices. It does not include the newer
 
 ## Connect an existing caller-owned AI SDK stream
 
-Use the [README's safe execution example](../README.md#safe-execution-example)
+Use the [README's Vercel AI SDK quick start](../README.md#vercel-ai-sdk-streamtext)
 with your own model, prompt, and a harmless tool. Keep the same schema in the
 tool definition and guard validator. Pass the locked tools to `streamText()`;
 feed every `fullStream` part to the guard, drain the stream, then dispatch only
@@ -143,8 +143,11 @@ adapter and original provider events. See the
 LangChain messages or reconstructed SDK projections cannot substitute for raw
 argument evidence. The [LangChain consumer comparison](../examples/langchain-consumer/README.md)
 runs the installed `ChatOpenAI.stream()` against the same raw fixture envelopes
-as PSJ; it demonstrates the boundary without providing a production LangChain
-adapter. A real application must preserve its own raw provider evidence. There
+as PSJ to show why parsed messages are not enough. For a real LangChain.js or
+LangGraph.js application, use the `prefix-safe-json/langchain` drop-in
+(`guardChatOpenAI()`), which reads the raw HTTP/SSE bytes itself; Python
+applications use [`prefix-safe-json-langchain`](../python/README.md). Any other
+integration must preserve its own raw provider evidence. There
 is no dedicated Pi integration recipe verified by this repository.
 
 ## Report a result or request help
