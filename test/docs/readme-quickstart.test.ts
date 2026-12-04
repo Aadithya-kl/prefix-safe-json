@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { MockLanguageModelV4 } from "ai-v7/test";
 
-// Runs README.md's "Safe execution example" code block as written, so the
+// Runs README.md's Vercel AI SDK quick-start code block as written, so the
 // example users copy first can't silently stop working again.
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -19,9 +19,9 @@ const MODULE_MAP: Record<string, string> = {
 
 function readmeQuickstart(): string {
   const readme = readFileSync(join(here, "..", "..", "README.md"), "utf8").replace(/\r\n/g, "\n");
-  const section = readme.split("\n## Safe execution example\n")[1];
+  const section = readme.split("\n### Vercel AI SDK (`streamText`)\n")[1];
   const block = section?.match(/```javascript\n([\s\S]*?)\n```/)?.[1];
-  if (!block) throw new Error('README.md has no javascript block under "## Safe execution example"');
+  if (!block) throw new Error("README.md has no javascript block under \"### Vercel AI SDK (`streamText`)\"");
   return block;
 }
 
