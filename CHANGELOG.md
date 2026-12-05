@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 See [RELEASE.md](RELEASE.md) for the quantitative bar (mutation score,
 coverage) a version bump requires.
 
+## [0.7.4] - 2026-12-05
+
+### Changed
+
+- The README is now a short page for each stack: the problem, install for npm and PyPI, and a quick start for LangChain.js / LangGraph.js, Python and the Vercel AI SDK. The full reference moved unchanged to `docs/GUIDE.md`. `docs/TRY_IN_YOUR_PROJECT.md` no longer says there is no production LangChain adapter. No code changes. (#152)
+
 ## [0.7.3] - 2026-12-04
 
 ### Changed
