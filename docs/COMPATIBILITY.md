@@ -68,7 +68,7 @@ mechanism; its lock guarantee comes from removing callbacks. `ai@6.0.264` and
 For an installed-package consumer check, copy
 [`examples/npm-consumer/`](../examples/npm-consumer/) outside the checkout and
 run `npm install --engine-strict --no-audit --no-fund`, then `npm start` on
-Node 22+. It pins `prefix-safe-json@0.5.4`, `ai@7.0.77`, and `zod@4.4.3`, uses
+Node 22+. It pins `prefix-safe-json@0.7.4`, `ai@7.0.77`, and `zod@4.4.3`, uses
 public imports (including `prefix-safe-json/standard-schema`), and exercises
 real `streamText().fullStream` with the official `MockLanguageModelV4`.
 CI separately substitutes the current packed candidate for the published PSJ
@@ -151,7 +151,7 @@ is checked with the installed official SDK against a local SSE fixture, not a
 live provider.
 
 The [standalone Anthropic consumer](../examples/anthropic-consumer/README.md)
-installs published `prefix-safe-json@0.5.4` with `@anthropic-ai/sdk@0.123.0`
+installs published `prefix-safe-json@0.7.4` with `@anthropic-ai/sdk@0.123.0`
 outside the checkout. It feeds the SDK's unchanged events to the gate and
 checks complete, truncated, token-limited, missing-terminal and post-terminal
 argument cases. CI runs the same consumer against the packed candidate.
@@ -160,7 +160,7 @@ argument cases. CI runs the same consumer against the packed candidate.
 
 The [standalone OpenRouter consumer](../examples/openrouter-consumer/README.md)
 checks published `@openrouter/agent@0.11.0` and `@openrouter/sdk@0.13.67` with
-`prefix-safe-json@0.5.4`. Manual tools remain caller-owned. Raw HTTP evidence
+`prefix-safe-json@0.7.4`. Manual tools remain caller-owned. Raw HTTP evidence
 feeds `OpenAIStreamAdapter`; accepted results are submitted through a second
 `callModel()` request with matching call IDs. Eight authored scenarios include
 duplicate IDs, token-limit termination, late evidence, mixed-validity batches

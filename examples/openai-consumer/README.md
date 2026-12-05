@@ -7,7 +7,7 @@ node scripts/try-npm-demo.mjs openai
 ```
 
 The launcher copies this directory to a retained temporary project, installs
-published `prefix-safe-json@0.5.4` and official `openai@7.34.0`, prints the
+published `prefix-safe-json@0.7.4` and official `openai@7.34.0`, prints the
 installed versions, and runs the assertions. Alternatively, copy this directory
 outside the checkout, run `npm install --engine-strict`, then `npm start`.
 No API key or repository development dependencies are needed. The SDK's fetch

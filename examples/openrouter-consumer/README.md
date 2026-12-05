@@ -7,7 +7,7 @@ node scripts/try-npm-demo.mjs openrouter
 ```
 
 The launcher copies this directory outside the checkout, installs published
-`prefix-safe-json@0.5.4`, `@openrouter/agent@0.11.0`, `@openrouter/sdk@0.13.67`
+`prefix-safe-json@0.7.4`, `@openrouter/agent@0.11.0`, `@openrouter/sdk@0.13.67`
 and `zod@4.4.3`, then runs the assertions. Alternatively, copy this directory,
 run `npm install --engine-strict --no-audit --no-fund`, then `npm start`.
 No API key or live model call is needed: the HTTP transport is replaced with
