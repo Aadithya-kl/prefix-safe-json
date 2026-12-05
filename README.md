@@ -138,6 +138,7 @@ This failure has been reproduced in several agent runtimes; see
 ## Documentation
 
 - [Guide](docs/GUIDE.md): every integration path, decisions, validation, compatibility and release verification
+- [LangGraph runs tool calls that max_tokens cut off: how to stop it](docs/articles/langgraph-truncated-tool-calls.md)
 - [Integrate into your project](docs/TRY_IN_YOUR_PROJECT.md)
 - [Execution gate and decision reasons](docs/EXECUTION_GATE.md)
 - [Compatibility matrix](docs/COMPATIBILITY.md)
