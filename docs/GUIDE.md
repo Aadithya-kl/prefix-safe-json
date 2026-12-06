@@ -167,13 +167,13 @@ Choose another boundary by passing one of these names:
 | Choice | PSJ pin | What to inspect |
 | --- | --- | --- |
 | `guarded` (default) | core `0.6.2` + companion `0.3.2` | [Native callbacks and automatic continuation](../examples/guarded-chat/) |
-| `typed` | `0.6.1` | [Typed inputs and caller-owned continuation](../examples/typed-agent-loop/) |
-| `ai-sdk` | `0.5.4` | [Termination, interleaved calls and native/PSJ identity comparison](IDENTITY_TRIAL.md) |
-| `openai` | `0.5.4` | [Original Chat Completions evidence and provider-honesty limit](../examples/openai-consumer/README.md) |
-| `anthropic` | `0.5.4` | [Final message termination and interrupted streams](../examples/anthropic-consumer/README.md) |
-| `langchain` | `0.5.4` | [Parsed candidates versus original provider evidence](../examples/langchain-consumer/README.md) |
-| `openrouter` | `0.5.4` | [Raw events, manual dispatch and paired results](../examples/openrouter-consumer/README.md) |
-| `tanstack` | `0.5.4` | [Native finish reasons, usage trailers and server-tool results](../examples/tanstack-consumer/README.md) |
+| `typed` | `0.7.4` | [Typed inputs and caller-owned continuation](../examples/typed-agent-loop/) |
+| `ai-sdk` | `0.7.4` | [Termination, interleaved calls and native/PSJ identity comparison](IDENTITY_TRIAL.md) |
+| `openai` | `0.7.4` | [Original Chat Completions evidence and provider-honesty limit](../examples/openai-consumer/README.md) |
+| `anthropic` | `0.7.4` | [Final message termination and interrupted streams](../examples/anthropic-consumer/README.md) |
+| `langchain` | `0.7.4` | [Parsed candidates versus original provider evidence](../examples/langchain-consumer/README.md) |
+| `openrouter` | `0.7.4` | [Raw events, manual dispatch and paired results](../examples/openrouter-consumer/README.md) |
+| `tanstack` | `0.7.4` | [Native finish reasons, usage trailers and server-tool results](../examples/tanstack-consumer/README.md) |
 
 All trials use authored fixtures and harmless counters; they need no API key,
 model server or repository build. Installation requires npm registry access.

@@ -1,6 +1,6 @@
 # TanStack AI / OpenRouter: raw evidence at the server-tool boundary
 
-The commands below install published `prefix-safe-json@0.5.4`. The
+The commands below install published `prefix-safe-json@0.7.4`. The
 [native-first standalone trial](https://gist.github.com/canblmz1/ba1e62d792da37d3f420c328f56d81be)
 also offers a PSJ-free baseline and an optional comparison from npm or a
 locally built source snapshot.
@@ -12,7 +12,7 @@ node scripts/try-npm-demo.mjs tanstack
 ```
 
 The launcher copies this directory to a retained temporary project and installs
-`prefix-safe-json@0.5.4`, `@tanstack/ai@0.69.0`,
+`prefix-safe-json@0.7.4`, `@tanstack/ai@0.69.0`,
 `@tanstack/ai-openrouter@0.22.0`, `@openrouter/sdk@0.13.20` and Zod `4.6.5`.
 Alternatively, copy this directory outside the checkout, run
 `npm install --engine-strict --no-audit --no-fund`, then `npm start`.

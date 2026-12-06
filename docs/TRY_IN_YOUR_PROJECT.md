@@ -64,7 +64,7 @@ It checks complete paired continuation, duplicate wire IDs, output-limit
 termination and an invalid sibling. Ordinary SDK callbacks stay in place;
 the three refused batches produce no effects or continuation.
 
-Pass `typed` explicitly for the caller-owned loop and its five cases below.
+Pass `typed` explicitly for the caller-owned loop against published PSJ `0.7.4`.
 
 Without a checkout, download and extract the
 [0.6.1 TypeScript loop ZIP](https://github.com/canblmz1/prefix-safe-json/releases/download/v0.6.1/prefix-safe-json-0.6.1-typed-loop.zip),
@@ -85,9 +85,8 @@ integration in your application or compatibility with your live provider.
 ## Compare another SDK
 
 Pass `ai-sdk`, `openai`, `anthropic`, `langchain`, `openrouter` or
-`tanstack` to the launcher for an SDK-specific trial. Those six earlier
-trials retain published PSJ `0.5.4`; exact SDK versions and limitations are
-listed in the [trial index](../examples/README.md).
+`tanstack` to the launcher for an SDK-specific trial with published PSJ `0.7.4`.
+The [trial index](../examples/README.md) lists SDK versions and limitations.
 
 For example, `node scripts/try-npm-demo.mjs ai-sdk` runs the original five
 single-step checks, the interleaved batch check, and a native/PSJ identity

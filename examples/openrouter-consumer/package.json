@@ -7,7 +7,7 @@
   "dependencies": {
     "@openrouter/agent": "0.11.0",
     "@openrouter/sdk": "0.13.67",
-    "prefix-safe-json": "0.5.4",
+    "prefix-safe-json": "0.7.4",
     "zod": "4.6.6"
   }
 }

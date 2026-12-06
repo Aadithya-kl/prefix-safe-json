@@ -6,16 +6,20 @@ source imports. Node 22+ and npm are required. It needs no API key or model
 server; the installed AI SDK uses authored model fixtures and memory counters.
 
 From a current PSJ checkout, run `node scripts/try-npm-demo.mjs typed`.
-It copies this example into a separate temporary
-directory, installs its published dependencies and runs the five scenarios.
+It copies this example into a separate temporary directory, installs published
+`prefix-safe-json@0.7.4` and the other pinned dependencies, and runs the five
+scenarios.
 
-Download and extract the [0.6.1 example ZIP](https://github.com/canblmz1/prefix-safe-json/releases/download/v0.6.1/prefix-safe-json-0.6.1-typed-loop.zip),
-or copy this directory outside the repository, then run:
+To run this example independently, copy this directory outside the repository
+and run the install and start commands there.
 
 ```bash
 npm install --engine-strict --no-audit --no-fund
 npm start
 ```
+
+The archived [0.6.1 example ZIP](https://github.com/canblmz1/prefix-safe-json/releases/download/v0.6.1/prefix-safe-json-0.6.1-typed-loop.zip)
+retains the dependency pins from that release.
 
 To test an unpublished candidate, run from the PSJ repository root:
 

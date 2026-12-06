@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "ai": "7.0.143",
-    "prefix-safe-json": "0.6.1",
+    "prefix-safe-json": "0.7.4",
     "zod": "4.6.6"
   },
   "devDependencies": {
