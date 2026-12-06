@@ -153,6 +153,7 @@ docs and fixes need no prior discussion; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Thanks to everyone who has contributed:
 [@daocuong11](https://github.com/daocuong11),
+[@maoji-y](https://github.com/maoji-y),
 [@murtapiah1980-ops](https://github.com/murtapiah1980-ops),
 [@ningsiyuan1024](https://github.com/ningsiyuan1024) and
 [@sundaysebasidian-byte](https://github.com/sundaysebasidian-byte).
