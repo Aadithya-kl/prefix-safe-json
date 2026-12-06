@@ -11,13 +11,13 @@ Runtime compatibility is tested independently from the repository's
 development toolchain. The published package does not import any AI SDK at
 runtime; AJV is its only direct runtime dependency.
 
-| Surface | Node 18 | Node 20 | Node 22 | Node 24 | Evidence / minimum |
-|---|---|---|---|---|---|
-| `prefix-safe-json` package runtime | Yes | Yes | Yes | Yes | Packed-tarball CI installs the current candidate into isolated consumers and exercises its runtime on these Node lines. Declared minimum: `>=18.0.0`. |
-| Exact `ai@5.0.244` dependency graph | Yes | Yes | Yes | Yes | `ai@5.0.244` and its AI SDK runtime dependencies declare Node `>=18`. |
-| Exact `ai@6.0.264` dependency graph | `>=18.17` only | Yes | Yes | Yes | `ai@6.0.264` declares `>=18`; its exact `@ai-sdk/provider-utils@4.0.46` dependency declares `>=18.17`. |
-| Exact `ai@7.0.77` dependency graph | No | No | Yes | Yes | `ai@7.0.77` and its AI SDK runtime dependencies declare Node `>=22`. |
-| Repository development/release toolchain | No | Not a required CI target | Yes | Yes | Current dev dependencies include Node 20+ tools and the Node 22+ AI SDK v7 proof. Full CI/release validation remains on supported Node 22/24 lines. |
+| Surface | Node 18 | Node 20 | Node 22 | Node 24 | Node 26 | Evidence / minimum |
+|---|---|---|---|---|---|---|
+| `prefix-safe-json` package runtime | Yes | Yes | Yes | Yes | Yes | Packed-tarball CI installs the current candidate into isolated consumers and exercises its runtime on these Node lines. Declared minimum: `>=18.0.0`. |
+| Exact `ai@5.0.244` dependency graph | Yes | Yes | Yes | Yes | Yes | `ai@5.0.244` and its AI SDK runtime dependencies declare Node `>=18`. |
+| Exact `ai@6.0.264` dependency graph | `>=18.17` only | Yes | Yes | Yes | Yes | `ai@6.0.264` declares `>=18`; its exact `@ai-sdk/provider-utils@4.0.46` dependency declares `>=18.17`. |
+| Exact `ai@7.0.77` dependency graph | No | No | Yes | Yes | Yes | `ai@7.0.77` and its AI SDK runtime dependencies declare Node `>=22`. |
+| Repository development/release toolchain | No | Not a required CI target | Yes | Yes | Yes | Current dev dependencies include Node 20+ tools and the Node 22+ AI SDK v7 proof. Full CI/release validation remains on supported Node 22/24/26 lines. |
 
 Node 18 and Node 20 are end-of-life and no longer receive security fixes.
 Listing them as runtime-compatible is a statement about what the distributed
